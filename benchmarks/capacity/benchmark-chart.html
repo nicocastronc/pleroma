@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pleroma - Caracterización de Capacidad y Persistencia</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --bg-card: #151f32;
+            --bg-card-hover: #1e293b;
+            --border: #22324e;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-green: #10b981;
+            --accent-cyan: #38bdf8;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 2.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .header h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.35rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.25rem;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .kpi-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .kpi-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .kpi-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 480px;
+            width: 100%;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            text-align: right;
+        }
+
+        th {
+            background: #111a2d;
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 0.75rem 0.85rem;
+            border-bottom: 2px solid var(--border);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+        }
+
+        td {
+            padding: 0.7rem 0.85rem;
+            border-bottom: 1px solid var(--border);
+            color: #cbd5e1;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .methodology {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .methodology ul {
+            padding-left: 1.2rem;
+        }
+
+        .methodology li {
+            margin-bottom: 0.35rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Pleroma - Caracterización de Capacidad (Test Escalonado)</h1>
+        <p>Ejecución oficial: 8 escalones de 20s (25 a 250 msg/s) con drenaje completo entre escalones (11-Oct-2026)</p>
+    </div>
+
+    <!-- Tarjetas de Resumen -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span class="kpi-title">Techo Sostenido ("Al día")</span>
+            <span class="kpi-value" style="color: var(--accent-green);">125 msg/s</span>
+            <span class="kpi-desc">Límite observado entre 125 y 150 msg/s sin acumulación persistente.</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-title">Capacidad Media Drenaje</span>
+            <span class="kpi-value" style="color: var(--accent-cyan);">~166 msg/s</span>
+            <span class="kpi-desc">Ritmo de vaciado de spool a BD transaccional (rango 107 - 197 msg/s).</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-title">Drenaje a 250 msg/s</span>
+            <span class="kpi-value" style="color: var(--accent-amber);">11.6 s</span>
+            <span class="kpi-desc">1.934 mensajes de backlog acumulados absorbidos a cero sin pérdida.</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-title">Reconciliación Total</span>
+            <span class="kpi-value" style="color: var(--accent-green);">100% (8/8)</span>
+            <span class="kpi-desc">Cero pérdidas: Todo mensaje confirmado por el broker quedó persistido.</span>
+        </div>
+    </div>
+
+    <!-- Gráfico Principal -->
+    <div class="card">
+        <div class="card-title">
+            <span>Comportamiento de Ingesta, Persistencia y Backlog</span>
+            <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-secondary);">Muestreo continuo cada 1s</span>
+        </div>
+        <div class="chart-box">
+            <canvas id="capacityChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Tabla Detallada -->
+    <div class="card">
+        <div class="card-title">Resultados Empíricos por Escalón</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tasa (msg/s)</th>
+                        <th>Confirmados</th>
+                        <th>Persistidos Cierre</th>
+                        <th>Lag Cierre</th>
+                        <th>Lag Pico</th>
+                        <th>Persist/s (2ª mitad)</th>
+                        <th>Drenaje (s)</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Filas inyectadas por JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+            <div class="card-title" style="font-size: 0.95rem; margin-bottom: 0.5rem;">Metodología y Condiciones de Prueba</div>
+            <div class="methodology">
+                <ul>
+                    <li><strong>Aislamiento de Escalones:</strong> Cada escalón espera que el spool drene al 100% (Lag = 0) antes de avanzar al siguiente.</li>
+                    <li><strong>Worst-Case Serial:</strong> Carga concentrada en un único sensor (`capacity-sensor`) forzando cálculo secuencial de firmas SHA-256.</li>
+                </ul>
+                <ul>
+                    <li><strong>Muestreo:</strong> "Lag Pico" es el máximo observado en muestras a la base de datos cada 1 segundo.</li>
+                    <li><strong>Criterio 'Al día':</strong> Lag al cierre &le; max(tasa, 256) y ritmo de persistencia &ge; 85% de la tasa configurada.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const data = [
+        { rate: 25,  confirmed: 500,  persisted: 496,  lagEnd: 4,    lagPeak: 4,    persistRate: 25.0,  drain: 0.5,  status: 'al día' },
+        { rate: 50,  confirmed: 1000, persisted: 997,  lagEnd: 3,    lagPeak: 29,   persistRate: 50.0,  drain: 0.5,  status: 'al día' },
+        { rate: 75,  confirmed: 1500, persisted: 1481, lagEnd: 19,   lagPeak: 74,   persistRate: 79.0,  drain: 0.5,  status: 'al día' },
+        { rate: 100, confirmed: 2000, persisted: 1949, lagEnd: 51,   lagPeak: 62,   persistRate: 95.0,  drain: 1.0,  status: 'al día' },
+        { rate: 125, confirmed: 2500, persisted: 2494, lagEnd: 6,    lagPeak: 134,  persistRate: 125.0, drain: 0.5,  status: 'al día' },
+        { rate: 150, confirmed: 3000, persisted: 2622, lagEnd: 378,  lagPeak: 378,  persistRate: 113.0, drain: 3.5,  status: 'acumula' },
+        { rate: 200, confirmed: 4000, persisted: 3303, lagEnd: 697,  lagPeak: 697,  persistRate: 136.0, drain: 3.5,  status: 'acumula' },
+        { rate: 250, confirmed: 5000, persisted: 3066, lagEnd: 1934, lagPeak: 1942, persistRate: 154.0, drain: 11.6, status: 'acumula' }
+    ];
+
+    // Llenar tabla
+    const tbody = document.getElementById('tableBody');
+    data.forEach(row => {
+        const tr = document.createElement('tr');
+        const badgeClass = row.status === 'al día' ? 'badge-success' : 'badge-warning';
+        tr.innerHTML = `
+            <td><strong>${row.rate} msg/s</strong></td>
+            <td>${row.confirmed.toLocaleString()}</td>
+            <td>${row.persisted.toLocaleString()}</td>
+            <td style="color: ${row.lagEnd > 100 ? '#fbbf24' : '#cbd5e1'}">${row.lagEnd}</td>
+            <td style="color: ${row.lagPeak > 100 ? '#f87171' : '#cbd5e1'}">${row.lagPeak}</td>
+            <td style="color: #34d399">${row.persistRate.toFixed(0)} msg/s</td>
+            <td>${row.drain} s</td>
+            <td><span class="badge ${badgeClass}">${row.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    // Renderizar gráfico con Chart.js
+    const ctx = document.getElementById('capacityChart').getContext('2d');
+    const rates = data.map(d => d.rate);
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: rates,
+            datasets: [
+                {
+                    label: 'Tasa Ingesta Ofrecida (msg/s)',
+                    data: rates,
+                    borderColor: 'rgba(148, 163, 184, 0.5)',
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    pointRadius: 0,
+                    yAxisID: 'y',
+                    fill: false
+                },
+                {
+                    label: 'Persistencia Real (msg/s - 2ª mitad)',
+                    data: data.map(d => d.persistRate),
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    pointBackgroundColor: '#10b981',
+                    pointRadius: 5,
+                    yAxisID: 'y',
+                    fill: true
+                },
+                {
+                    label: 'Backlog Pico Observado (mensajes en cola)',
+                    data: data.map(d => d.lagPeak),
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    pointBackgroundColor: '#ef4444',
+                    pointRadius: 5,
+                    yAxisID: 'y1',
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        color: '#f8fafc',
+                        font: { size: 13, weight: '500' },
+                        boxWidth: 16,
+                        padding: 18
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                    titleColor: '#38bdf8',
+                    bodyColor: '#e2e8f0',
+                    borderColor: '#334155',
+                    borderWidth: 1,
+                    padding: 12,
+                    callbacks: {
+                        afterBody: function(tooltipItems) {
+                            const idx = tooltipItems[0].dataIndex;
+                            const d = data[idx];
+                            return [
+                                `---------------------------`,
+                                `Confirmados: ${d.confirmed} msg`,
+                                `Persistidos Cierre: ${d.persisted} msg`,
+                                `Lag Cierre: ${d.lagEnd} msg`,
+                                `Tiempo de Drenaje: ${d.drain}s`,
+                                `Estado: ${d.status.toUpperCase()}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Tasa Ofrecida de Ingesta (msg/s)',
+                        color: '#94a3b8',
+                        font: { size: 13, weight: '600' }
+                    },
+                    ticks: { color: '#cbd5e1' },
+                    grid: { color: 'rgba(51, 65, 85, 0.4)' }
+                },
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Tasa de Persistencia (msg/s)',
+                        color: '#10b981',
+                        font: { size: 13, weight: '600' }
+                    },
+                    ticks: { color: '#10b981' },
+                    grid: { color: 'rgba(51, 65, 85, 0.4)' },
+                    min: 0,
+                    max: 260
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Backlog en Spool (mensajes)',
+                        color: '#ef4444',
+                        font: { size: 13, weight: '600' }
+                    },
+                    ticks: { color: '#ef4444' },
+                    grid: { drawOnChartArea: false },
+                    min: 0,
+                    suggestedMax: 2100
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
