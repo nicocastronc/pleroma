@@ -183,7 +183,13 @@ El comportamiento observado mostró una transición desde un funcionamiento cerc
 
 Estos resultados corresponden exclusivamente a esa ejecución y configuración. No deben interpretarse como garantías universales de rendimiento ni como evidencia de que el sistema se comportará de la misma manera con otro hardware, condiciones de red, cantidad de sensores o carga de persistencia.
 
+## Test de capacidad. Prueba 1.
 <img width="1104" height="760" alt="Captura de pantalla 2026-10-09 220258" src="https://github.com/user-attachments/assets/c2642b47-302b-408d-b15e-438b9ff0873f" />
+
+## Test de capacidad. Prueba 2.
+<img width="1195" height="841" alt="Captura de pantalla 2026-10-11 174351" src="https://github.com/user-attachments/assets/e705d8f6-a6f8-4fde-bb34-71c6f1f93966" />
+<img width="1182" height="710" alt="Captura de pantalla 2026-10-11 174412" src="https://github.com/user-attachments/assets/3d979e3a-3311-4f20-bc5f-7b63dc33d2ca" />
+
 
 
 ## Limitaciones
