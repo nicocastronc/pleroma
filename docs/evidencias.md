@@ -37,8 +37,6 @@ La demora va desde que el equipo mide hasta que el dato se puede consultar. El p
 
 **Límites:** el máximo se sostuvo 15 segundos, y la prueba más larga duró 10 minutos. No se probaron 50 equipos físicos ni muchos usuarios a la vez.
 
-En octubre, una versión anterior empezaba a atrasarse entre 125 y 175 mensajes por segundo, según la corrida. [Esa medición](../benchmarks/capacity/README.md) se conserva como antecedente. Se hizo en otra máquina y con otro método, así que las dos cifras no se comparan directamente.
-
 ## Cortes
 
 *Equipos simulados.* No se perdió ni se repitió ninguna lectura enviada por MQTT.

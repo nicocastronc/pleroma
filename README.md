@@ -77,7 +77,6 @@ El recorrido completo, el ciclo de las alertas, el sello del historial y lo que 
 | [docs/arquitectura.md](docs/arquitectura.md) | Recorrido de una lectura, alertas, integridad, decisiones y su costo |
 | [docs/evidencias.md](docs/evidencias.md) | Cada prueba con su resultado, su método, sus límites y lo que falta |
 | [evidencias/](evidencias/) | Datos crudos de la placa real y un programa para rehacer la cuenta |
-| [benchmarks/capacity/](benchmarks/capacity/) | Primera medición de capacidad, de octubre de 2026, y su herramienta |
 
 También hay un caso de estudio en PDF, en español y en inglés, en [treetech.ar/pleroma](https://www.treetech.ar/pleroma).
 
