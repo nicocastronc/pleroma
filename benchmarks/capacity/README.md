@@ -1,4 +1,6 @@
-# Pleroma — Benchmark de capacidad
+# Pleroma: benchmark de capacidad de octubre de 2026
+
+> **Medición histórica.** Corresponde a una versión anterior de Pleroma, que en esa máquina empezaba a atrasarse entre 125 y 175 mensajes por segundo, según la corrida. Se conserva como antecedente y como ejemplo de método. Los resultados vigentes, de diciembre de 2026, están en [Evidencias](../../docs/evidencias.md#carga).
 
 Herramienta de pruebas de carga desarrollada en Go para caracterizar la ingesta MQTT, la persistencia en base de datos, la acumulación de trabajo pendiente y el comportamiento de recuperación de Pleroma.
 
@@ -177,16 +179,31 @@ El CSV permite analizar resultados, comparar ejecuciones y representar la relaci
 
 ## Resultados de ejemplo
 
-En un experimento local de carga escalonada, la tasa configurada aumentó de 25 a 225 mensajes por segundo, con una duración de 20 segundos por escalón.
+Se hicieron dos corridas locales de carga escalonada, con 20 segundos por escalón. La primera fue de 25 a 225 mensajes por segundo y se mantuvo al día hasta 150. La segunda, del 11 de octubre, fue de 25 a 250 y se mantuvo al día hasta 125.
 
-El comportamiento observado mostró una transición desde un funcionamiento cercano al estado estable hacia la acumulación sostenida de backlog en las tasas más altas. En el mismo experimento, el backlog restante se drenó después de la fase de publicación en todos los escalones evaluados.
+El comportamiento observado mostró una transición desde un funcionamiento cercano al estado estable hacia la acumulación sostenida de backlog en las tasas más altas. En la segunda corrida, el backlog restante se drenó después de la fase de publicación en todos los escalones evaluados.
 
-Estos resultados corresponden exclusivamente a esa ejecución y configuración. No deben interpretarse como garantías universales de rendimiento ni como evidencia de que el sistema se comportará de la misma manera con otro hardware, condiciones de red, cantidad de sensores o carga de persistencia.
+Estos resultados corresponden exclusivamente a esas ejecuciones y a su configuración. No deben interpretarse como garantías universales de rendimiento ni como evidencia de que el sistema se comportará de la misma manera con otro hardware, condiciones de red, cantidad de sensores o carga de persistencia.
 
-## Test de capacidad. Prueba 1.
+### Segunda corrida, por escalón
+
+| Mensajes por segundo | Confirmados | Guardados al cierre | Pendientes al cierre | Vaciado | Estado |
+|---|---|---|---|---|---|
+| 25 | 500 | 496 | 4 | 0,5 s | al día |
+| 50 | 1.000 | 997 | 3 | 0,5 s | al día |
+| 75 | 1.500 | 1.481 | 19 | 0,5 s | al día |
+| 100 | 2.000 | 1.949 | 51 | 1,0 s | al día |
+| 125 | 2.500 | 2.494 | 6 | 0,5 s | al día |
+| 150 | 3.000 | 2.622 | 378 | 3,5 s | acumula |
+| 200 | 4.000 | 3.303 | 697 | 3,5 s | acumula |
+| 250 | 5.000 | 3.066 | 1.934 | 11,6 s | acumula |
+
+El [gráfico de esta corrida](benchmark-chart.html) se abre en el navegador después de descargarlo. Las capturas originales:
+
+### Captura de la primera corrida
 <img width="1104" height="760" alt="Captura de pantalla 2026-10-09 220258" src="https://github.com/user-attachments/assets/c2642b47-302b-408d-b15e-438b9ff0873f" />
 
-## Test de capacidad. Prueba 2.
+### Capturas de la segunda corrida
 <img width="1195" height="841" alt="Captura de pantalla 2026-10-11 174351" src="https://github.com/user-attachments/assets/e705d8f6-a6f8-4fde-bb34-71c6f1f93966" />
 <img width="1182" height="710" alt="Captura de pantalla 2026-10-11 174412" src="https://github.com/user-attachments/assets/3d979e3a-3311-4f20-bc5f-7b63dc33d2ca" />
 
